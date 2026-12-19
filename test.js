@@ -40,6 +40,10 @@ const {chat,createPersonality,handleAction,OWNER,buildPersonaPrompt,resolvePrese
   // prompt welcomes brief scene actions, post-process preserves them.
   assert.match(def,/REAL TEXTING WITH \*ACTION\* NARRATION/);
   assert.match(adult,/natural \*action\* narration/);
+  // Fast escalation, no secure flags in adult mode (owner 2026-12-19).
+  assert.match(adult,/NO SECURE FLAGS/);assert.match(adult,/2-3 exchanges/);assert.match(adult,/zero convincing/);
+  assert.doesNotMatch(adult,/opening is always normal small talk/);
+  assert.match(def,/small talk first, never straight to the point/);
   assert.equal(cleanReply('*hont kaatti hun* phir kya...'),'*hont kaatti hun* phir kya...');
   assert.equal(cleanReply('*kaan ke paas jhukti hun* bol ab'),'*kaan ke paas jhukti hun* bol ab');
   assert.equal(cleanReply('*sirf narration hai*'),'*sirf narration hai*');
@@ -61,6 +65,14 @@ const {chat,createPersonality,handleAction,OWNER,buildPersonaPrompt,resolvePrese
   assert.match(r.reply,/Multan|Asia\/Karachi/);
   let f=await handleAction({action:'forget_memory',scope:'all',state:r.state});
   assert.equal(f.state.memories.length,0);assert.equal(f.state.owner_core.name,'Kuki');
+  // Venice images: no key => no images, chat unaffected; action filter strict.
+  const {generateActionImages,getAction}=require('./lib/venice-images');
+  delete process.env.VENICE_API_KEY;
+  assert.deepEqual(await generateActionImages({reply:'*kiss karti hun*',character:{name:'Hurni',age:21},adultMode:true}),[]);
+  assert.equal(getAction('*gale lagati hun* acha laga'), 'gale lagati hun');
+  assert.equal(getAction('*hont kaatti hun* phir kya'),null);
+  assert.equal(getAction('*kiss karti hun, kapde utaar kar*'),null);
+  assert.ok(Array.isArray(r.images));
   console.log('PASS all API engine tests');
   console.log('Owner:',OWNER.name,OWNER.instagram_url);
 })();
