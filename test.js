@@ -68,6 +68,20 @@ const {chat,createPersonality,handleAction,OWNER,buildPersonaPrompt,resolvePrese
   assert.equal(cleanReply('*kaan ke paas jhukti hun* bol ab'),'*kaan ke paas jhukti hun* bol ab');
   assert.equal(cleanReply('*sirf narration hai*'),'*sirf narration hai*');
   assert.match(cleanReply('hmm *sharma kar* pagal ho tum')||'',/\*sharma kar\*/);
+  // One *action* block max, single part (owner 2026-12-19: action was
+  // coming in 2 parts). Prompt rule + post-process merge guarantee it.
+  assert.match(adult,/ONE \*action\* block MAX per reply/);
+  assert.match(adult,/BAD \(action in 2 parts, NEVER\)/);
+  const {mergeActionBlocks}=require('./lib/engine');
+  const blocks=s=>(s.match(/\*[^*]+\*/g)||[]).length;
+  assert.equal(cleanReply('*hont kaatti hun* phir kya... *kaan ke paas jhukti hun* bol ab'),
+    '*hont kaatti hun, kaan ke paas jhukti hun* phir kya... bol ab');
+  assert.equal(blocks(cleanReply('*a* x *b* y *c* z')),1);
+  assert.equal(cleanReply('**hont kaatti hun** phir kya'),'*hont kaatti hun* phir kya');
+  assert.equal(blocks(cleanReply('**a** x **b** y')),1);
+  assert.equal(cleanReply('*hont\nkaatti hun* phir kya'),'*hont kaatti hun* phir kya');
+  assert.equal(blocks(mergeActionBlocks('*a*\nbol\n*b*\nruk')),1);
+  assert.equal(cleanReply('koi action nahi hai yahan'),'koi action nahi hai yahan');
   assert.match(OWNER.instagram_url,/instagram\.com\/eemokuki/);
   let r=await chat({message:'Hello, my name is Han. Remember this: I like anime.',character:{name:'Aiko',seed:'aiko-001'},user:{name:'Han'}});
   assert(r.reply.length>10);assert(r.reply.split('\n').length<=3);assert(r.reply.length<220);assert(r.state.memories.length>=1);assert.equal(r.owner.name,'Kuki');
