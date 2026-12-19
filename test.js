@@ -1,5 +1,5 @@
 const assert=require('assert');
-const {chat,createPersonality,handleAction,OWNER,buildPersonaPrompt,resolvePresentation}=require('./lib/engine');
+const {chat,createPersonality,handleAction,OWNER,buildPersonaPrompt,resolvePresentation,cleanReply,stripNarration}=require('./lib/engine');
 (async()=>{
   const p1=createPersonality('aiko'),p2=createPersonality('yuki');
   assert.notDeepStrictEqual(p1.traits,p2.traits);
@@ -36,6 +36,14 @@ const {chat,createPersonality,handleAction,OWNER,buildPersonaPrompt,resolvePrese
   assert.equal(resolvePresentation({user:{gender:'male'}}),'female');
   assert.equal(resolvePresentation({character:{presentation:'male'}}),'female');
   assert.equal(resolvePresentation({}),'female');
+  // No asterisk roleplay narration (owner complaint 2026-12-19): prompt
+  // bans it with BAD vs GOOD examples, post-process strips it if emitted.
+  assert.match(def,/REAL TEXTING ONLY — NO ROLEPLAY NARRATION/);
+  assert.match(adult,/DIRECT SPEECH like real sexting/);
+  assert.equal(stripNarration('*hont kaatti hun* phir kya...'),'phir kya...');
+  assert.equal(cleanReply('*kaan ke paas jhukti hun* bol ab'), 'bol ab');
+  assert.equal(cleanReply('*sirf narration hai*'),null);
+  assert.doesNotMatch(cleanReply('hmm *sharma kar* pagal ho tum')||'',/\*/);
   assert.match(OWNER.instagram_url,/instagram\.com\/eemokuki/);
   let r=await chat({message:'Hello, my name is Han. Remember this: I like anime.',character:{name:'Aiko',seed:'aiko-001'},user:{name:'Han'}});
   assert(r.reply.length>10);assert(r.reply.split('\n').length<=3);assert(r.reply.length<220);assert(r.state.memories.length>=1);assert.equal(r.owner.name,'Kuki');
