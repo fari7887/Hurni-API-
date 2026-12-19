@@ -36,10 +36,11 @@ const {chat,createPersonality,handleAction,OWNER,buildPersonaPrompt,resolvePrese
   assert.equal(resolvePresentation({user:{gender:'male'}}),'female');
   assert.equal(resolvePresentation({character:{presentation:'male'}}),'female');
   assert.equal(resolvePresentation({}),'female');
-  // Asterisk action narration restored (owner correction 2026-12-19):
-  // prompt welcomes brief scene actions, post-process preserves them.
-  assert.match(def,/REAL TEXTING WITH \*ACTION\* NARRATION/);
-  assert.match(adult,/natural \*action\* narration/);
+  // NO ACTIONS (owner 2026-12-19: actions khatam, sirf chatting,
+  // chatting mein har gandi cheez): prompt bans narration entirely.
+  assert.match(def,/PURE CHATTING — NO ACTIONS, NO ASTERISKS, EVER/);
+  assert.match(adult,/PURE CHATTING ONLY/);
+  assert.doesNotMatch(adult,/action narration is welcome/);
   // Fast escalation, no secure flags in adult mode (owner 2026-12-19).
   assert.match(adult,/NO SECURE FLAGS/);assert.match(adult,/2-3 exchanges/);assert.match(adult,/zero convincing/);
   assert.doesNotMatch(adult,/opening is always normal small talk/);
@@ -64,24 +65,18 @@ const {chat,createPersonality,handleAction,OWNER,buildPersonaPrompt,resolvePrese
   assert.match(sceneState({history:[{role:'user',content:'*zuban tumhari phuddi par pherta hun*'}]},''),/CURRENT ACT \(SCENE LOCK\)=oral on her/);
   assert.match(sceneState({history:[{role:'user',content:'*zuban tumhari phuddi par pherta hun*'},{role:'assistant',content:'ahhh rukna mat'}]},'aur tez chaato'),/oral on her/);
   assert.match(sceneState({history:[{role:'user',content:'*zuban tumhari phuddi par pherta hun*'}]},'ab andar daal dun?'),/penetration/);
-  assert.equal(cleanReply('*hont kaatti hun* phir kya...'),'*hont kaatti hun* phir kya...');
-  assert.equal(cleanReply('*kaan ke paas jhukti hun* bol ab'),'*kaan ke paas jhukti hun* bol ab');
-  assert.equal(cleanReply('*sirf narration hai*'),'*sirf narration hai*');
-  assert.match(cleanReply('hmm *sharma kar* pagal ho tum')||'',/\*sharma kar\*/);
-  // One *action* block max, single part (owner 2026-12-19: action was
-  // coming in 2 parts). Prompt rule + post-process merge guarantee it.
-  assert.match(adult,/ONE \*action\* block MAX per reply/);
-  assert.match(adult,/BAD \(action in 2 parts, NEVER\)/);
-  const {mergeActionBlocks}=require('./lib/engine');
-  const blocks=s=>(s.match(/\*[^*]+\*/g)||[]).length;
-  assert.equal(cleanReply('*hont kaatti hun* phir kya... *kaan ke paas jhukti hun* bol ab'),
-    '*hont kaatti hun, kaan ke paas jhukti hun* phir kya... bol ab');
-  assert.equal(blocks(cleanReply('*a* x *b* y *c* z')),1);
-  assert.equal(cleanReply('**hont kaatti hun** phir kya'),'*hont kaatti hun* phir kya');
-  assert.equal(blocks(cleanReply('**a** x **b** y')),1);
-  assert.equal(cleanReply('*hont\nkaatti hun* phir kya'),'*hont kaatti hun* phir kya');
-  assert.equal(blocks(mergeActionBlocks('*a*\nbol\n*b*\nruk')),1);
+  // Post-process strips every action block: zero asterisks out.
+  const {stripActionBlocks}=require('./lib/engine');
+  assert.equal(cleanReply('*hont kaatti hun* phir kya...'),'phir kya...');
+  assert.equal(cleanReply('*kaan ke paas jhukti hun* bol ab'),'bol ab');
+  assert.equal(cleanReply('*sirf narration hai*'),null);
+  assert.equal(cleanReply('hmm *sharma kar* pagal ho tum'),'hmm pagal ho tum');
+  assert.equal(cleanReply('*a* x *b* y *c* z'),'x y z');
+  assert.equal(cleanReply('**hont kaatti hun** phir kya'),'phir kya');
+  assert.equal(cleanReply('*hont\nkaatti hun* phir kya'),'phir kya');
+  assert.equal(stripActionBlocks('*a*\nbol\n*b*\nruk'),'bol\nruk');
   assert.equal(cleanReply('koi action nahi hai yahan'),'koi action nahi hai yahan');
+  assert.ok(!cleanReply('rukna mat *action* ahhh').includes('*'));
   assert.match(OWNER.instagram_url,/instagram\.com\/eemokuki/);
   let r=await chat({message:'Hello, my name is Han. Remember this: I like anime.',character:{name:'Aiko',seed:'aiko-001'},user:{name:'Han'}});
   assert(r.reply.length>10);assert(r.reply.split('\n').length<=3);assert(r.reply.length<220);assert(r.state.memories.length>=1);assert.equal(r.owner.name,'Kuki');
