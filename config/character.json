@@ -1,5 +1,5 @@
 {
-  "adult_mode_default": false,
+  "adult_mode_default": true,
   "age": 21,
   "dark_humour_default": true,
   "default_presentation": "female",

@@ -91,7 +91,7 @@ The character's personality layer (`lib/persona.js`, set in `config/character.js
 
 ## Humour and adult mode
 
-Dark humour is on by default. Adult intensity (dirty-minded, sexually playful, flirty/teasing) only activates when the bot sends `settings.adult_mode=true` AND `adult_confirmed=true` for that user; either one alone keeps the persona non-explicit. Hard lines in every mode: no sexual/romantic content involving minors or uncertain ages, nothing non-consensual, coercive, threatening or hateful. The protected owner core (Kuki, creator/admin) is unchanged by persona, forget or reset.
+Dark humour is on by default. Hurni is adult-only: adult intensity (dirty-minded, sexually playful, flirty/teasing) is ALWAYS on — there is no toggle, and `settings.adult_mode` / `adult_confirmed` flags are ignored. The only exception is a user who says they are underage, who gets the non-explicit branch. Hard lines in every mode: no sexual/romantic content involving minors or uncertain ages, nothing non-consensual, coercive, threatening or hateful. The protected owner core (Kuki, creator/admin) is unchanged by persona, forget or reset.
 
 ## GoatBot V2
 

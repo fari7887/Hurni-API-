@@ -4,7 +4,7 @@ const {chat,createPersonality,handleAction,OWNER,buildPersonaPrompt,resolvePrese
   const p1=createPersonality('aiko'),p2=createPersonality('yuki');
   assert.notDeepStrictEqual(p1.traits,p2.traits);
   assert.equal(OWNER.name,'Kuki');
-  // Persona: default non-explicit, adult only when gated on, hard lines always.
+  // Persona: adult always on by default; explicit false = underage safety branch only.
   const def=buildPersonaPrompt({adultMode:false,presentation:'female'});
   assert.match(def,/HURNI/);assert.match(def,/More human than humans/);assert.match(def,/ADULT MODE IS OFF/);
   assert.match(def,/never any sexual or romantic content involving minors/);
@@ -12,7 +12,7 @@ const {chat,createPersonality,handleAction,OWNER,buildPersonaPrompt,resolvePrese
   assert.match(def,/PROFANITY IS COMPLETELY UNRESTRICTED/);
   assert.match(def,/gaali stays fully unrestricted even in this mode/);
   const adult=buildPersonaPrompt({adultMode:true,presentation:'male'});
-  assert.match(adult,/ADULT MODE IS ON for a confirmed adult/);
+  assert.match(adult,/ADULT MODE IS ON/);assert.match(buildPersonaPrompt(),/ADULT MODE IS ON/);
   // Hurni is a girl, always — male presentation request is ignored.
   assert.match(adult,/always female/);assert.doesNotMatch(adult,/You present as male/);
   // Small-talk opening: never straight to the point on first meeting.
@@ -75,11 +75,18 @@ const {chat,createPersonality,handleAction,OWNER,buildPersonaPrompt,resolvePrese
   assert.match(r.reply,/Kuki/);assert.match(r.reply,/instagram\.com\/eemokuki/);
   r=await chat({message:'Tell me a dark humour joke',state:r.state});
   assert(r.reply.length>20);
-  // Adult gating: adult_mode alone is not enough; adult_confirmed required.
-  r=await chat({message:'hi',state:r.state,settings:{adult_mode:true},user:{gender:'female'}});
-  assert.equal(r.state.settings.adult_mode,false);
+  // Adult always on (owner 2026-12-19): no flags, or flags off, still on.
+  r=await chat({message:'hi',state:r.state,user:{gender:'female'}});
+  assert.equal(r.state.settings.adult_mode,true);
   assert.equal(r.state.character.presentation,'female');
-  r=await chat({message:'hi',state:r.state,settings:{adult_mode:true},adult_confirmed:true});
+  r=await chat({message:'hi',state:r.state,settings:{adult_mode:false},adult_confirmed:false});
+  assert.equal(r.state.settings.adult_mode,true);
+  // Hard line: user says underage => non-explicit branch.
+  r=await chat({message:'main 15 saal ka hun',state:r.state});
+  assert.equal(r.state.settings.adult_mode,false);
+  r=await chat({message:'hi',state:r.state,user:{age:16}});
+  assert.equal(r.state.settings.adult_mode,false);
+  r=await chat({message:'hi',state:r.state});
   assert.equal(r.state.settings.adult_mode,true);
   r=await chat({message:'What is the time and weather context?',state:r.state,context:{timezone:'Asia/Karachi',weather:'clear'}});
   assert.match(r.reply,/Multan|Asia\/Karachi/);

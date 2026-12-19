@@ -22,8 +22,8 @@ function context(event, usersData, threadsData) {
     user: { id: event.senderID, name: usersData?.getName?.(event.senderID) },
     group: { id: event.threadID, is_group: Boolean(event.isGroup) },
     context: { timezone: "Asia/Karachi", platform: "messenger-goatbot-v2", message_type: event.type },
-    settings: { dark_humour: true, humour_level: 85, adult_mode: false },
-    adult_confirmed: false
+    // Hurni adult mode is always on server-side; no flag needed.
+    settings: { dark_humour: true, humour_level: 85 }
   };
 }
 
