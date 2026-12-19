@@ -43,6 +43,10 @@ const {chat,createPersonality,handleAction,OWNER,buildPersonaPrompt,resolvePrese
   // Fast escalation, no secure flags in adult mode (owner 2026-12-19).
   assert.match(adult,/NO SECURE FLAGS/);assert.match(adult,/2-3 exchanges/);assert.match(adult,/zero convincing/);
   assert.doesNotMatch(adult,/opening is always normal small talk/);
+  // Female POV lock: anatomy/grammar consistency, no male-POV slips.
+  assert.match(adult,/FEMALE POV LOCK/);assert.match(adult,/SELF-CHECK before every reply/);
+  assert.match(adult,/BAD \(male POV mistake/);assert.match(adult,/GOOD \(her POV, correct\)/);
+  assert.match(def,/FEMALE POV LOCK/);
   assert.match(def,/small talk first, never straight to the point/);
   assert.equal(cleanReply('*hont kaatti hun* phir kya...'),'*hont kaatti hun* phir kya...');
   assert.equal(cleanReply('*kaan ke paas jhukti hun* bol ab'),'*kaan ke paas jhukti hun* bol ab');
