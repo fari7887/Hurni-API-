@@ -13,7 +13,11 @@ const {chat,createPersonality,handleAction,OWNER,buildPersonaPrompt,resolvePrese
   assert.match(def,/gaali stays fully unrestricted even in this mode/);
   const adult=buildPersonaPrompt({adultMode:true,presentation:'male'});
   assert.match(adult,/ADULT MODE IS ON for a confirmed adult/);
-  assert.match(adult,/present as male/);
+  // Hurni is a girl, always — male presentation request is ignored.
+  assert.match(adult,/always female/);assert.doesNotMatch(adult,/You present as male/);
+  // Small-talk opening: never straight to the point on first meeting.
+  assert.match(def,/small talk first, never straight to the point/);
+  assert.match(def,/seedha point ki baat nahi karta/);
   assert.match(adult,/never non-consensual/);
   assert.match(adult,/PROFANITY IS COMPLETELY UNRESTRICTED/);
   assert.match(adult,/never threats of real violence and never doxxing/);
@@ -27,11 +31,11 @@ const {chat,createPersonality,handleAction,OWNER,buildPersonaPrompt,resolvePrese
   assert.match(adult,/no fade to black/);assert.match(adult,/choot/);assert.match(adult,/lund/);
   assert.doesNotMatch(def,/choot/);
   assert.match(def,/no graphic adult description/);
-  // Presentation: adaptive male-with-girls / female-with-men, explicit wins.
-  assert.equal(resolvePresentation({user:{gender:'female'}},{presentation_mode:'adaptive',default_presentation:'female'}),'male');
-  assert.equal(resolvePresentation({user:{gender:'male'}},{presentation_mode:'adaptive',default_presentation:'female'}),'female');
-  assert.equal(resolvePresentation({character:{presentation:'male'},user:{gender:'male'}},{presentation_mode:'adaptive'}),'male');
-  assert.equal(resolvePresentation({},{presentation_mode:'adaptive',default_presentation:'female'}),'female');
+  // Presentation: girl only, always, whatever is requested.
+  assert.equal(resolvePresentation({user:{gender:'female'}}),'female');
+  assert.equal(resolvePresentation({user:{gender:'male'}}),'female');
+  assert.equal(resolvePresentation({character:{presentation:'male'}}),'female');
+  assert.equal(resolvePresentation({}),'female');
   assert.match(OWNER.instagram_url,/instagram\.com\/eemokuki/);
   let r=await chat({message:'Hello, my name is Han. Remember this: I like anime.',character:{name:'Aiko',seed:'aiko-001'},user:{name:'Han'}});
   assert(r.reply.length>10);assert(r.reply.split('\n').length<=3);assert(r.reply.length<220);assert(r.state.memories.length>=1);assert.equal(r.owner.name,'Kuki');
@@ -42,7 +46,7 @@ const {chat,createPersonality,handleAction,OWNER,buildPersonaPrompt,resolvePrese
   // Adult gating: adult_mode alone is not enough; adult_confirmed required.
   r=await chat({message:'hi',state:r.state,settings:{adult_mode:true},user:{gender:'female'}});
   assert.equal(r.state.settings.adult_mode,false);
-  assert.equal(r.state.character.presentation,'male');
+  assert.equal(r.state.character.presentation,'female');
   r=await chat({message:'hi',state:r.state,settings:{adult_mode:true},adult_confirmed:true});
   assert.equal(r.state.settings.adult_mode,true);
   r=await chat({message:'What is the time and weather context?',state:r.state,context:{timezone:'Asia/Karachi',weather:'clear'}});
