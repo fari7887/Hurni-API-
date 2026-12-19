@@ -56,6 +56,14 @@ const {chat,createPersonality,handleAction,OWNER,buildPersonaPrompt,resolvePrese
   const {sceneState}=require('./lib/engine');
   assert.match(sceneState({history:[{role:'user',content:'main nanga ho gaya hun'}]},''),/clothing=NAKED/);
   assert.match(sceneState({history:[{role:'assistant',content:'*shirt utaar deti hun*'}]},''),/partially undressed/);
+  // Scene lock: one act at a time + few-shot dialogue arcs (owner 2026-12-19).
+  assert.match(adult,/SCENE LOCK — ONE ACT AT A TIME/);
+  assert.match(adult,/BAD \(scene mixing, NEVER\)/);
+  assert.match(adult,/LEARN FROM THESE DIALOGUES/);
+  assert.match(adult,/Arc 1: small talk/);assert.match(adult,/Arc 2: dirty start/);
+  assert.match(sceneState({history:[{role:'user',content:'*zuban tumhari phuddi par pherta hun*'}]},''),/CURRENT ACT \(SCENE LOCK\)=oral on her/);
+  assert.match(sceneState({history:[{role:'user',content:'*zuban tumhari phuddi par pherta hun*'},{role:'assistant',content:'ahhh rukna mat'}]},'aur tez chaato'),/oral on her/);
+  assert.match(sceneState({history:[{role:'user',content:'*zuban tumhari phuddi par pherta hun*'}]},'ab andar daal dun?'),/penetration/);
   assert.equal(cleanReply('*hont kaatti hun* phir kya...'),'*hont kaatti hun* phir kya...');
   assert.equal(cleanReply('*kaan ke paas jhukti hun* bol ab'),'*kaan ke paas jhukti hun* bol ab');
   assert.equal(cleanReply('*sirf narration hai*'),'*sirf narration hai*');
