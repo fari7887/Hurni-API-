@@ -77,6 +77,23 @@ const {chat,createPersonality,handleAction,OWNER,buildPersonaPrompt,resolvePrese
   assert.equal(stripActionBlocks('*a*\nbol\n*b*\nruk'),'bol\nruk');
   assert.equal(cleanReply('koi action nahi hai yahan'),'koi action nahi hai yahan');
   assert.ok(!cleanReply('rukna mat *action* ahhh').includes('*'));
+  // Moaning + active + shameless (owner 2026-12-20: "she doesn't moan,
+  // doesn't help in porn, more dirty nasty shameless, every dirty word").
+  assert.match(adult,/MOANING IS MANDATORY/);
+  assert.match(adult,/ACTIVE PARTICIPATION/);
+  assert.match(adult,/SHAMELESS AND NASTY/);
+  assert.match(adult,/DIRTY LEXICON/);
+  assert.match(adult,/bhosda/);assert.match(adult,/thokna/);assert.match(adult,/madarchod/);
+  assert.doesNotMatch(def,/MOANING IS MANDATORY/);
+  // Moans survive post-processing; described moans become the sound;
+  // real action narration is still stripped.
+  assert.equal(cleanReply('*ahhh* rukna mat'),'ahhh rukna mat');
+  assert.equal(cleanReply('*moans loudly* aur tez'),'ahhh... aur tez');
+  assert.equal(cleanReply('*siski leti hun* wahi rakho'),'ahhh... wahi rakho');
+  assert.equal(cleanReply('*hont kaatti hun* ahhh rukna mat'),'ahhh rukna mat');
+  // Long moans are not rejected by the repetition filter anymore.
+  assert.ok(cleanReply('ahhhhhhhh... mmmmmmm rukna mat, aur tez karo'));
+  assert.ok(cleanReply('ahhh ahhh ahhh rukna mat rukna mat aur tez aur tez')); 
   assert.match(OWNER.instagram_url,/instagram\.com\/eemokuki/);
   let r=await chat({message:'Hello, my name is Han. Remember this: I like anime.',character:{name:'Aiko',seed:'aiko-001'},user:{name:'Han'}});
   assert(r.reply.length>10);assert(r.reply.split('\n').length<=3);assert(r.reply.length<220);assert(r.state.memories.length>=1);assert.equal(r.owner.name,'Kuki');
