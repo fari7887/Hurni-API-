@@ -1,0 +1,54 @@
+const assert=require('assert');
+const {chat,createPersonality,handleAction,OWNER,buildPersonaPrompt,resolvePresentation}=require('./lib/engine');
+(async()=>{
+  const p1=createPersonality('aiko'),p2=createPersonality('yuki');
+  assert.notDeepStrictEqual(p1.traits,p2.traits);
+  assert.equal(OWNER.name,'Kuki');
+  // Persona: default non-explicit, adult only when gated on, hard lines always.
+  const def=buildPersonaPrompt({adultMode:false,presentation:'female'});
+  assert.match(def,/HURNI/);assert.match(def,/More human than humans/);assert.match(def,/ADULT MODE IS OFF/);
+  assert.match(def,/never any sexual or romantic content involving minors/);
+  // Profanity unrestricted in every mode (owner instruction 2026-12-19).
+  assert.match(def,/PROFANITY IS COMPLETELY UNRESTRICTED/);
+  assert.match(def,/gaali stays fully unrestricted even in this mode/);
+  const adult=buildPersonaPrompt({adultMode:true,presentation:'male'});
+  assert.match(adult,/ADULT MODE IS ON for a confirmed adult/);
+  assert.match(adult,/present as male/);
+  assert.match(adult,/never non-consensual/);
+  assert.match(adult,/PROFANITY IS COMPLETELY UNRESTRICTED/);
+  assert.match(adult,/never threats of real violence and never doxxing/);
+  // Realistic human persona (owner feedback 2026-12-19): emotions,
+  // manipulative human way, short replies, gaali natural not constant,
+  // explicit dirty vocabulary unrestricted in adult mode only.
+  assert.match(def,/ziada bak bak nahi/);assert.match(def,/1-3 lines/);
+  assert.match(def,/Jealousy, possessiveness, sulking/);
+  assert.match(def,/MANIPULATIVE, THE HUMAN WAY/);
+  assert.match(def,/gaali bina wajah har line mein nahi/);
+  assert.match(adult,/no fade to black/);assert.match(adult,/choot/);assert.match(adult,/lund/);
+  assert.doesNotMatch(def,/choot/);
+  assert.match(def,/no graphic adult description/);
+  // Presentation: adaptive male-with-girls / female-with-men, explicit wins.
+  assert.equal(resolvePresentation({user:{gender:'female'}},{presentation_mode:'adaptive',default_presentation:'female'}),'male');
+  assert.equal(resolvePresentation({user:{gender:'male'}},{presentation_mode:'adaptive',default_presentation:'female'}),'female');
+  assert.equal(resolvePresentation({character:{presentation:'male'},user:{gender:'male'}},{presentation_mode:'adaptive'}),'male');
+  assert.equal(resolvePresentation({},{presentation_mode:'adaptive',default_presentation:'female'}),'female');
+  assert.match(OWNER.instagram_url,/instagram\.com\/eemokuki/);
+  let r=await chat({message:'Hello, my name is Han. Remember this: I like anime.',character:{name:'Aiko',seed:'aiko-001'},user:{name:'Han'}});
+  assert(r.reply.length>10);assert(r.reply.split('\n').length<=3);assert(r.reply.length<220);assert(r.state.memories.length>=1);assert.equal(r.owner.name,'Kuki');
+  r=await chat({message:'Who is your creator Kuki? Give Instagram',state:r.state});
+  assert.match(r.reply,/Kuki/);assert.match(r.reply,/instagram\.com\/eemokuki/);
+  r=await chat({message:'Tell me a dark humour joke',state:r.state});
+  assert(r.reply.length>20);
+  // Adult gating: adult_mode alone is not enough; adult_confirmed required.
+  r=await chat({message:'hi',state:r.state,settings:{adult_mode:true},user:{gender:'female'}});
+  assert.equal(r.state.settings.adult_mode,false);
+  assert.equal(r.state.character.presentation,'male');
+  r=await chat({message:'hi',state:r.state,settings:{adult_mode:true},adult_confirmed:true});
+  assert.equal(r.state.settings.adult_mode,true);
+  r=await chat({message:'What is the time and weather context?',state:r.state,context:{timezone:'Asia/Karachi',weather:'clear'}});
+  assert.match(r.reply,/Multan|Asia\/Karachi/);
+  let f=await handleAction({action:'forget_memory',scope:'all',state:r.state});
+  assert.equal(f.state.memories.length,0);assert.equal(f.state.owner_core.name,'Kuki');
+  console.log('PASS all API engine tests');
+  console.log('Owner:',OWNER.name,OWNER.instagram_url);
+})();

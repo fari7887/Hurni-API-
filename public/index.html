@@ -1,0 +1,12 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hurni API</title>
+<style>body{font-family:system-ui;background:#0b0714;color:#f5efff;margin:0;padding:32px;line-height:1.6}main{max-width:820px;margin:auto}code,pre{background:#1c1230;border:1px solid #3b2566;border-radius:10px}code{padding:2px 6px}pre{padding:16px;overflow:auto}.card{background:#150d28;border:1px solid #34205c;border-radius:18px;padding:22px}</style>
+<main><h1>Hurni API</h1><p>A custom character/world API any bot can use.</p><div class="card"><h2>Endpoints</h2><p><code>POST /api/chat</code> <code>POST /api/character</code> <code>GET /api/personality?seed=hurni</code> <code>GET /api/world</code> <code>GET /api/health</code> <code>POST /api/action</code> <code>GET /api/owner</code></p><pre>POST /api/chat
+x-api-key: YOUR_KEY
+
+{
+  "session_id": "user-123",
+  "message": "Hello, where are you?",
+  "character": {"name":"Hurni","seed":"hurni-kuki-original"},
+  "state": null
+}</pre><p>Save the returned <code>state</code> and send it next time for memory, mood, relationship, location and quests.</p></div></main>

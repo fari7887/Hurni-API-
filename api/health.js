@@ -1,0 +1,2 @@
+const {send}=require('../lib/engine');
+module.exports=(req,res)=>send(res,200,{ok:true,service:'hurni-api',version:'3.0.0',storage:process.env.BLOB_READ_WRITE_TOKEN?'vercel-blob':'client-state',llm:(process.env.GEMINI_API_KEY||process.env.GROQ_API_KEY||process.env.OPENROUTER_API_KEY||process.env.LLM_API_KEY)?'provider-configured':'free-fallback+local',endpoints:['POST /api/chat','POST /api/action','POST /api/character','GET /api/personality?seed=any-name','GET /api/world','GET /api/owner','POST /api/tick','POST /api/agent','POST /api/agent/confirm']});
