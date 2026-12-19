@@ -48,6 +48,14 @@ const {chat,createPersonality,handleAction,OWNER,buildPersonaPrompt,resolvePrese
   assert.match(adult,/BAD \(male POV mistake/);assert.match(adult,/GOOD \(her POV, correct\)/);
   assert.match(def,/FEMALE POV LOCK/);
   assert.match(def,/small talk first, never straight to the point/);
+  // Scene continuity + vocabulary accuracy (owner feedback 2026-12-19).
+  assert.match(adult,/SCENE CONTINUITY/);assert.match(adult,/VOCABULARY ACCURACY/);
+  assert.match(adult,/BAD \(continuity mistake/);assert.match(adult,/BAD \(vocabulary mistake/);
+  assert.match(adult,/phuddi ka paani/);assert.match(adult,/Clothing removed STAYS removed/);
+  assert.match(def,/SCENE CONTINUITY/);assert.doesNotMatch(def,/VOCABULARY ACCURACY/);
+  const {sceneState}=require('./lib/engine');
+  assert.match(sceneState({history:[{role:'user',content:'main nanga ho gaya hun'}]},''),/clothing=NAKED/);
+  assert.match(sceneState({history:[{role:'assistant',content:'*shirt utaar deti hun*'}]},''),/partially undressed/);
   assert.equal(cleanReply('*hont kaatti hun* phir kya...'),'*hont kaatti hun* phir kya...');
   assert.equal(cleanReply('*kaan ke paas jhukti hun* bol ab'),'*kaan ke paas jhukti hun* bol ab');
   assert.equal(cleanReply('*sirf narration hai*'),'*sirf narration hai*');
