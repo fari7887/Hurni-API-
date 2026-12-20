@@ -126,6 +126,18 @@ const {chat,createPersonality,handleAction,OWNER,buildPersonaPrompt,resolvePrese
   assert.equal(getAction('*hont kaatti hun* phir kya'),null);
   assert.equal(getAction('*kiss karti hun, kapde utaar kar*'),null);
   assert.ok(Array.isArray(r.images));
+  // Vision (owner 2026-12-20): pics accepted via url/base64/attachments,
+  // private hosts blocked, bad pics never kill chat, pic-only message works.
+  const {resolveImages,collectSpecs}=require('./lib/vision');
+  assert.equal(collectSpecs({image_url:'https://x.com/a.jpg',attachments:[{url:'https://y.com/b.png',type:'image/png'},{url:'https://z.com/c.mp4',type:'video/mp4'}]}).length,2);
+  let vr=await resolveImages({image_url:'https://127.0.0.1/a.jpg'});
+  assert.equal(vr.images.length,0);assert.match(vr.errors[0],/not allowed/);
+  const px='iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8Xw8AAwMCAO+ip1sAAAAASUVORK5CYII=';
+  vr=await resolveImages({image_base64:px.repeat(3),image_mime_type:'image/png'});
+  assert.equal(vr.images.length,1);assert.equal(vr.images[0].mimeType,'image/png');
+  r=await chat({image_base64:px.repeat(3),image_mime_type:'image/png',state:r.state});
+  assert.equal(r.vision.requested,1);assert.equal(r.vision.received,1);
+  assert.match(buildPersonaPrompt({adultMode:true}),/VISION — YOU CAN SEE PICTURES/);
   console.log('PASS all API engine tests');
   console.log('Owner:',OWNER.name,OWNER.instagram_url);
 })();

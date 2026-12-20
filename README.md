@@ -28,6 +28,8 @@ Protected endpoints need header `x-api-key: YOUR_KEY` when `CHARACTER_API_KEY` i
 }
 ```
 
+**Vision — she can see pics.** Attach pictures to any `/api/chat` call and she reacts to what is actually in them (max 3, 6MB each, jpeg/png/webp/gif): `image_url`, `image_urls: [...]`, `image_base64` + `image_mime_type`, `images: [...]`, or GoatBot-style `attachments: [{url, type:"image/jpeg"}]`. A pic-only message (no `message`) works too. Response includes `vision: {requested, received, seen, errors}` — `seen:true` means the picture reached the model.
+
 Save the returned `state` in your bot database and send it back on the next message. That gives the character memory, mood, relationship, location, quests, inventory and needs across conversations.
 
 ## JavaScript bot example
