@@ -129,7 +129,7 @@ const {chat,createPersonality,handleAction,OWNER,buildPersonaPrompt,resolvePrese
   // Vision (owner 2026-12-20): pics accepted via url/base64/attachments,
   // private hosts blocked, bad pics never kill chat, pic-only message works.
   const {resolveImages,collectSpecs}=require('./lib/vision');
-  assert.equal(collectSpecs({image_url:'https://x.com/a.jpg',attachments:[{url:'https://y.com/b.png',type:'image/png'},{url:'https://z.com/c.mp4',type:'video/mp4'}]}).length,2);
+  assert.equal(collectSpecs({image_url:'https://x.com/a.jpg',attachments:[{url:'https://y.com/b.png',type:'image/png'},{url:'https://z.com/c.mp4',type:'video/mp4'}]}).length,3); // video attachments count too (2026-12-20)
   let vr=await resolveImages({image_url:'https://127.0.0.1/a.jpg'});
   assert.equal(vr.images.length,0);assert.match(vr.errors[0],/not allowed/);
   const px='iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8Xw8AAwMCAO+ip1sAAAAASUVORK5CYII=';
@@ -138,6 +138,27 @@ const {chat,createPersonality,handleAction,OWNER,buildPersonaPrompt,resolvePrese
   r=await chat({image_base64:px.repeat(3),image_mime_type:'image/png',state:r.state});
   assert.equal(r.vision.requested,1);assert.equal(r.vision.received,1);
   assert.match(buildPersonaPrompt({adultMode:true}),/VISION — YOU CAN SEE PICTURES/);
+  // Video vision + she sends pics (owner 2026-12-20).
+  const {picRequest,makePicture}=require('./lib/pictures');
+  assert.equal(picRequest('apni pic bhejo saree mein').explicit,false);
+  assert.equal(picRequest('nangi pic bhejo').explicit,true);
+  assert.equal(picRequest('kal movie dekhi thi'),null);
+  const selfPic=makePicture('apni pic bhejo saree mein');
+  assert.match(selfPic.image,/image\.pollinations\.ai/);assert.match(selfPic.prompt,/saree/);assert.match(selfPic.prompt,/fully clothed/);
+  assert.equal(makePicture('nangi pic bhejo'),null);
+  r=await chat({message:'apni pic bhejo cafe mein',state:r.state});
+  assert.ok(r.images.some(i=>i.style==='selfie'));
+  r=await chat({message:'nangi pic bhejo',state:r.state});
+  assert.ok(!r.images.some(i=>i.style==='selfie'));
+  vr=await resolveImages({video_base64:Buffer.alloc(2000,7).toString('base64'),video_mime_type:'video/mp4'});
+  assert.equal(vr.videos.length,1);assert.equal(vr.media.length,1);
+  assert.match(buildPersonaPrompt({adultMode:true}),/SENDING YOUR OWN PICS/);
+  const {gifRequest,makeGif}=require('./lib/gifs');
+  assert.equal(gifRequest('gussa wala gif bhejo').mood,'angry');
+  assert.equal(gifRequest('gif kya hota hai'),null);
+  assert.match(makeGif('love wala gif bhejo').image,/media\.giphy\.com.*giphy\.gif/);
+  r=await chat({message:'dance wala gif bhejo',state:r.state});
+  assert.ok(r.images.some(i=>i.style==='gif'));
   console.log('PASS all API engine tests');
   console.log('Owner:',OWNER.name,OWNER.instagram_url);
 })();

@@ -28,7 +28,7 @@ Protected endpoints need header `x-api-key: YOUR_KEY` when `CHARACTER_API_KEY` i
 }
 ```
 
-**Vision — she can see pics.** Attach pictures to any `/api/chat` call and she reacts to what is actually in them (max 3, 6MB each, jpeg/png/webp/gif): `image_url`, `image_urls: [...]`, `image_base64` + `image_mime_type`, `images: [...]`, or GoatBot-style `attachments: [{url, type:"image/jpeg"}]`. A pic-only message (no `message`) works too. Response includes `vision: {requested, received, seen, errors}` — `seen:true` means the picture reached the model.
+**Vision — she can see pics.** Attach pictures to any `/api/chat` call and she reacts to what is actually in them (max 3, 6MB each, jpeg/png/webp/gif): `image_url`, `image_urls: [...]`, `image_base64` + `image_mime_type`, `images: [...]`, or GoatBot-style `attachments: [{url, type:"image/jpeg"}]`. GIFs work the same way (`gif_url`, `image/gif`, `animated_image` attachments). Videos too: `video_url`, `video_base64` + `video_mime_type`, or video attachments (mp4/webm/mov, max 15MB short clips) — she watches the clip and reacts. A pic/video-only message (no `message`) works too. Ask her for a picture ("apni pic bhejo saree mein") and she sends a fully-clothed selfie in `images[]`; ask for a GIF ("gussa wala gif bhejo") and she sends a mood reaction GIF. Response includes `vision: {requested, received, seen, errors}` — `seen:true` means the picture reached the model.
 
 Save the returned `state` in your bot database and send it back on the next message. That gives the character memory, mood, relationship, location, quests, inventory and needs across conversations.
 
